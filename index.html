@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Scheduler - Penjadwalan Pekerjaan Rumah</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:    '#355872',
+            secondary:  '#7AAACE',
+            accent:     '#9CD5FF',
+            background: '#F7F8F0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="bg-background font-sans min-h-screen">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="bg-primary shadow-lg sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <!-- Ikon buku -->
+        <svg class="w-7 h-7 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <h1 class="text-white text-xl font-bold tracking-wide">PR Scheduler</h1>
+      </div>
+      <span class="text-accent text-sm font-medium hidden sm:block">Penjadwalan Pekerjaan Rumah</span>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="max-w-5xl mx-auto px-4 py-8">
+
+    <!-- ===== TOAST NOTIFICATION ===== -->
+    <div id="toast" class="fixed top-20 right-4 z-50 hidden">
+      <div class="text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm font-medium" style="background-color: #355872;">
+        <span id="toast-icon">✓</span>
+        <span id="toast-message">Berhasil!</span>
+      </div>
+    </div>
+
+    <!-- ===== FORM SECTION ===== -->
+    <section class="mb-10">
+      <div class="bg-white rounded-2xl shadow-md p-6 border border-secondary/20">
+
+        <!-- Header form -->
+        <div class="flex items-center justify-between mb-5">
+          <h2 id="form-title" class="text-primary text-lg font-semibold">
+            ➕ Tambah PR Baru
+          </h2>
+          <!-- Tombol batal edit (tersembunyi saat tidak edit) -->
+          <button id="btn-cancel-edit"
+            class="hidden text-sm text-gray-400 hover:text-red-500 transition-colors font-medium"
+            onclick="cancelEdit()">
+            ✕ Batal Edit
+          </button>
+        </div>
+
+        <!-- Form input -->
+        <form id="pr-form" onsubmit="handleFormSubmit(event)" novalidate>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            <!-- Mata Pelajaran -->
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-medium text-gray-600" for="subject">
+                Mata Pelajaran <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="subject"
+                type="text"
+                placeholder="Contoh: Matematika"
+                class="input-field border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition"
+              />
+              <span id="subject-error" class="text-red-400 text-xs hidden">Mata pelajaran wajib diisi.</span>
+            </div>
+
+            <!-- Deadline -->
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-medium text-gray-600" for="deadline">
+                Deadline <span class="text-red-400">*</span>
+              </label>
+              <input
+                id="deadline"
+                type="datetime-local"
+                class="input-field border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition"
+              />
+              <span id="deadline-error" class="text-red-400 text-xs hidden">Deadline wajib diisi.</span>
+            </div>
+
+            <!-- Deskripsi (full width) -->
+            <div class="flex flex-col gap-1 sm:col-span-2">
+              <label class="text-sm font-medium text-gray-600" for="description">
+                Deskripsi Tugas <span class="text-red-400">*</span>
+              </label>
+              <textarea
+                id="description"
+                rows="3"
+                placeholder="Jelaskan tugas yang harus dikerjakan..."
+                class="input-field border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition resize-none"
+              ></textarea>
+              <span id="description-error" class="text-red-400 text-xs hidden">Deskripsi wajib diisi.</span>
+            </div>
+
+            <!-- Status -->
+            <div class="flex flex-col gap-1">
+              <label class="text-sm font-medium text-gray-600" for="status">Status</label>
+              <select
+                id="status"
+                class="input-field border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent transition bg-white"
+              >
+                <option value="belum selesai">⏳ Belum Selesai</option>
+                <option value="selesai">✅ Selesai</option>
+              </select>
+            </div>
+
+            <!-- Tombol Submit -->
+            <div class="flex items-end">
+              <button
+                type="submit"
+                id="btn-submit"
+                class="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-2.5 px-6 rounded-xl transition-all duration-200 text-sm shadow-sm hover:shadow-md active:scale-95"
+              >
+                Simpan PR
+              </button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== FILTER & SORT SECTION ===== -->
+    <section class="mb-6">
+      <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+
+        <!-- Filter status -->
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="setFilter('semua')" id="filter-semua"
+            class="filter-btn active-filter px-4 py-1.5 rounded-full text-sm font-medium transition-all">
+            Semua
+          </button>
+          <button onclick="setFilter('belum selesai')" id="filter-belum"
+            class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all">
+            ⏳ Belum Selesai
+          </button>
+          <button onclick="setFilter('selesai')" id="filter-selesai"
+            class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium transition-all">
+            ✅ Selesai
+          </button>
+        </div>
+
+        <!-- Sort deadline -->
+        <div class="flex items-center gap-2">
+          <label class="text-sm text-gray-500 font-medium">Urutkan:</label>
+          <select id="sort-select" onchange="setSort(this.value)"
+            class="border border-gray-200 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-secondary bg-white">
+            <option value="deadline-asc">Deadline Terdekat</option>
+            <option value="deadline-desc">Deadline Terjauh</option>
+            <option value="subject-asc">Mata Pelajaran A-Z</option>
+          </select>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== LOADING INDICATOR ===== -->
+    <div id="loading" class="flex justify-center items-center py-16 hidden">
+      <div class="flex flex-col items-center gap-3">
+        <div class="w-10 h-10 border-4 border-secondary border-t-primary rounded-full animate-spin"></div>
+        <p class="text-gray-400 text-sm">Memuat data...</p>
+      </div>
+    </div>
+
+    <!-- ===== PR LIST SECTION ===== -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-primary text-lg font-semibold">📋 Daftar PR</h2>
+        <span id="pr-count" class="text-sm text-gray-400 font-medium">0 tugas</span>
+      </div>
+
+      <!-- Empty state -->
+      <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+        <div class="text-6xl mb-4">📭</div>
+        <p class="text-gray-400 font-medium">Belum ada PR yang ditambahkan.</p>
+        <p class="text-gray-300 text-sm mt-1">Tambahkan PR pertamamu di atas!</p>
+      </div>
+
+      <!-- Grid kartu PR -->
+      <div id="pr-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Kartu PR akan di-render oleh JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODAL KONFIRMASI HAPUS ===== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full mx-4 animate-fade-in">
+      <div class="text-center mb-5">
+        <div class="text-5xl mb-3">🗑️</div>
+        <h3 class="text-primary font-semibold text-lg">Hapus PR?</h3>
+        <p class="text-gray-400 text-sm mt-1">Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeDeleteModal()"
+          class="flex-1 border border-gray-200 text-gray-500 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-50 transition">
+          Batal
+        </button>
+        <button id="btn-confirm-delete"
+          class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl text-sm font-semibold transition">
+          Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script utama -->
+  <script src="script (1).js"></script>
+
+</body>
+</html>

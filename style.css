@@ -1,0 +1,210 @@
+/* ============================================================
+   style.css — Custom styles tambahan di luar Tailwind
+   ============================================================ */
+
+/* ---- Import font Inter ---- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ---- Base ---- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #F7F8F0;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ---- Input field focus style ---- */
+.input-field {
+  background-color: #fafafa;
+  color: #374151;
+  transition: all 0.2s ease;
+}
+
+.input-field:focus {
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(122, 170, 206, 0.25);
+}
+
+.input-field::placeholder {
+  color: #c4c4c4;
+}
+
+/* ---- Filter button styles ---- */
+.filter-btn {
+  background-color: #ffffff;
+  color: #6b7280;
+  border: 1.5px solid #e5e7eb;
+}
+
+.filter-btn:hover {
+  background-color: #9CD5FF;
+  color: #355872;
+  border-color: #9CD5FF;
+}
+
+.active-filter {
+  background-color: #355872 !important;
+  color: #ffffff !important;
+  border-color: #355872 !important;
+}
+
+/* ---- PR Card ---- */
+.pr-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  border: 1.5px solid #e5e7eb;
+  padding: 1.25rem;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.pr-card:hover {
+  box-shadow: 0 8px 24px rgba(53, 88, 114, 0.12);
+  transform: translateY(-2px);
+  border-color: #7AAACE;
+}
+
+/* Garis kiri warna berdasarkan status */
+.pr-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 1rem 0 0 1rem;
+  background-color: #7AAACE;
+}
+
+.pr-card.status-selesai::before {
+  background-color: #22c55e;
+}
+
+.pr-card.status-deadline-dekat::before {
+  background-color: #f59e0b;
+}
+
+.pr-card.status-terlambat::before {
+  background-color: #ef4444;
+}
+
+/* ---- Badge status ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badge-pending {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.badge-done {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-urgent {
+  background-color: #fef9c3;
+  color: #854d0e;
+}
+
+.badge-late {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* ---- Deadline highlight ---- */
+.deadline-urgent {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.deadline-late {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.deadline-ok {
+  color: #6b7280;
+}
+
+/* ---- Checkbox custom ---- */
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #355872;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ---- Toast animation ---- */
+#toast {
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ---- Modal fade in ---- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease;
+}
+
+/* ---- Spinner ---- */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---- Strikethrough untuk tugas selesai ---- */
+.text-strikethrough {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+/* ---- Scrollbar tipis ---- */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7AAACE;
+  border-radius: 3px;
+}
+
+/* ---- Responsive card grid ---- */
+@media (max-width: 640px) {
+  .pr-card {
+    padding: 1rem;
+  }
+}
